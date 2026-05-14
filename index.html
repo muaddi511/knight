@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student System</title>
+</head>
+
+<body>
+
+    <h2>Add Student</h2>
+
+    <input id="name" placeholder="Name">
+    <input id="email" placeholder="Email">
+    <input id="course" placeholder="Course">
+
+    <button onclick="addStudent()">Add</button>
+
+    <h2>Student List</h2>
+
+    <ul id="list"></ul>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+    <script>
+
+        const supabaseClient = supabase.createClient(
+            "https://ydckbgwjkepysfsutzoa.supabase.co",
+            "sb_publishable_Gf9ayxRYUuCPtMLOZ8semg_T4dJqjsM"
+
+        );
+
+        async function addStudent() {
+
+            const name = document.getElementById("name").value;
+            const email = document.getElementById("email").value;
+            const course = document.getElementById("course").value;
+
+            await supabaseClient
+                .from("students")
+                .insert([{ name, email, course }]);
+
+            loadStudents();
+
+        }
+
+
+        async function loadStudents() {
+
+            const { data } = await supabaseClient
+                .from("students")
+                .select("*");
+
+            const list = document.getElementById("list");
+
+            list.innerHTML = "";
+
+            data.forEach(s => {
+
+                const li = document.createElement("li");
+
+                li.innerHTML = `
+${s.name} - ${s.course}
+
+<button onclick="deleteStudent(${s.id})">
+Delete
+</button>
+
+<button onclick="updateStudent(${s.id})">
+Update
+</button>
+`;
+
+                list.appendChild(li);
+
+            });
+
+        }
+
+
+        async function deleteStudent(id) {
+
+            await supabaseClient
+                .from("students")
+                .delete()
+                .eq("id", id);
+
+            loadStudents();
+
+        }
+
+        async function updateStudent(id) {
+
+            const newCourse = prompt("Enter new course");
+
+            await supabaseClient
+                .from("students")
+                .update({ course: newCourse })
+                .eq("id", id);
+
+            loadStudents();
+
+        }
+
+
+        loadStudents();
+
+    </script>
+
+</body>
+</html>
